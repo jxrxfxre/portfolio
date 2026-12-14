@@ -1,1 +1,162 @@
 /* 소유: D (ui-theme) — 색 토큰(:root CSS 변수), 폰트, body, .term-window/.term-titlebar 프레임, .cursor 깜빡임 */
+
+/* ── 웹폰트 (CDN) ─────────────────────────────────────────
+   JetBrains Mono: 라틴·기호. D2Coding: 한글 대체 (CSS 의 family 이름은 'D2 coding') */
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/600.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/700.css');
+@import url('https://cdn.jsdelivr.net/gh/joungkyun/font-d2coding/d2coding.css');
+
+/* ── 색·모양 토큰 (PLAN §5-3, 값은 docs/design/terminal-mockup.html) ── */
+:root {
+  --bg: #0b0d10; /* 페이지 배경 */
+  --win: #11151a; /* 터미널 창 배경 */
+  --bar: #1a1f26; /* 타이틀바·토스트 배경 */
+  --fg: #d6dde6;
+  --muted: #7d8896;
+  --accent: #7ee787;
+  --dir: #79c0ff;
+  --error: #ff7b72;
+  --warn: #e3b341;
+  --border: #2a313b;
+  --font-mono: 'JetBrains Mono', 'D2Coding', 'D2 coding', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Noto Sans Mono CJK KR', monospace;
+  --radius: 10px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.6 var(--font-mono);
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow: hidden; /* 스크롤은 .term-body 안에서만 */
+}
+
+::selection {
+  background: rgba(121, 192, 255, 0.3);
+}
+
+/* ── 무대: 창을 가운데에 놓는다 ───────────────────────────── */
+#app {
+  display: flex;
+  justify-content: center;
+  height: 100vh;
+  height: 100dvh;
+  padding: 32px 16px;
+}
+
+/* ── 창 프레임 ─────────────────────────────────────────── */
+.term-window {
+  position: relative; /* .term-toast 기준 */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 960px;
+  height: 100%;
+  max-height: 85vh;
+  max-height: 85dvh;
+  background: var(--win);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* ── 타이틀바 ──────────────────────────────────────────── */
+.term-titlebar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.term-dots {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.term-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.term-dots span:nth-child(2) {
+  background: #febc2e;
+}
+.term-dots span:nth-child(3) {
+  background: #28c840;
+}
+
+.term-title {
+  flex: 1;
+  min-width: 0;
+  margin-right: 50px; /* 점 3개 폭만큼 비워 제목을 창 가운데에 */
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 블록 커서 ─────────────────────────────────────────── */
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1.15em;
+  background: var(--fg);
+  vertical-align: text-bottom;
+  animation: term-blink 1s steps(1) infinite;
+}
+
+@keyframes term-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── 모바일: 전체 화면 ─────────────────────────────────── */
+@media (max-width: 600px) {
+  #app {
+    padding: 0;
+  }
+  .term-window {
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .term-title {
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
