@@ -1,1 +1,190 @@
 /* 소유: F (doc-sections) — .doc--about/.doc--skills/.doc--experience/.doc--contact/.doc--list. 색은 base.css 변수만 사용 */
+
+/* ── 공통: 제목 헤더 ───────────────────────────── */
+:is(.doc--about, .doc--skills, .doc--experience, .doc--contact) .doc-header {
+  margin: 0 0 10px;
+}
+:is(.doc--about, .doc--skills, .doc--experience, .doc--contact) .doc-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--fg, #d6dde6);
+}
+.doc--about .doc-lead {
+  margin: 2px 0 0;
+  color: var(--muted, #7d8896);
+}
+
+/* ── about: 핵심 역량 카드 그리드 ──────────────── */
+.doc--about .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.doc--about .card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #2a313b);
+  border-radius: 6px;
+}
+.doc--about .card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fg, #d6dde6);
+}
+.doc--about .card-desc,
+.doc--about .card-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted, #7d8896);
+}
+.doc--about .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+.doc--about .tag {
+  font-size: 12px;
+  padding: 1px 8px;
+  border: 1px solid var(--border, #2a313b);
+  border-radius: 999px;
+  color: var(--dir, #79c0ff);
+}
+.doc--about .tags-raw {
+  font-size: 12px;
+  color: var(--muted, #7d8896);
+}
+
+/* ── skills: 그룹별 이름 / 설명 두 칸 ───────────── */
+.doc--skills .skill-group + .skill-group {
+  margin-top: 14px;
+}
+.doc--skills .skill-list {
+  display: grid;
+  grid-template-columns: minmax(12ch, 18ch) 1fr;
+  gap: 4px 16px;
+  margin: 6px 0;
+}
+.doc--skills .skill-row {
+  display: contents;
+}
+.doc--skills .skill-name {
+  font-weight: 700;
+  color: var(--dir, #79c0ff);
+  overflow-wrap: anywhere;
+}
+.doc--skills .skill-desc {
+  min-width: 0;
+  color: var(--fg, #d6dde6);
+}
+.doc--skills .skill-empty {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--muted, #7d8896);
+}
+
+/* ── experience: 세로 타임라인 ─────────────────── */
+.doc--experience .timeline {
+  position: relative;
+  list-style: none;
+  margin: 8px 0;
+  padding: 0 0 0 20px;
+}
+.doc--experience .timeline::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 5px;
+  width: 1px;
+  background: var(--border, #2a313b);
+}
+.doc--experience .tl-item {
+  position: relative;
+  padding: 0 0 14px;
+}
+.doc--experience .tl-item:last-child {
+  padding-bottom: 0;
+}
+.doc--experience .tl-dot {
+  position: absolute;
+  top: 7px;
+  left: -19px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bg, #0b0d10);
+  border: 2px solid var(--accent, #7ee787);
+  box-sizing: border-box;
+}
+.doc--experience .tl-period {
+  display: block;
+  font-size: 12px;
+  color: var(--muted, #7d8896);
+}
+.doc--experience .tl-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fg, #d6dde6);
+}
+.doc--experience .tl-body {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.doc--experience .tl-body > :first-child { margin-top: 0; }
+.doc--experience .tl-body > :last-child { margin-bottom: 0; }
+
+/* ── contact: key  value ───────────────────────── */
+.doc--contact .contact-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 2ch;
+  margin: 6px 0;
+}
+.doc--contact .contact-key {
+  color: var(--muted, #7d8896);
+}
+.doc--contact .contact-key:not(:empty)::after {
+  content: ':';
+}
+.doc--contact .contact-val {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.doc--contact .contact-val a {
+  color: var(--dir, #79c0ff);
+}
+
+/* ── list: 본문이 비면 블록째 숨김 ─────────────── */
+.doc--list.doc--empty,
+.blk-doc:has(> .doc--empty) {
+  display: none;
+}
+
+/* ── 좁은 화면 ─────────────────────────────────── */
+@media (max-width: 480px) {
+  .doc--about .cards {
+    grid-template-columns: 1fr;
+  }
+  .doc--skills .skill-list {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .doc--skills .skill-row {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .doc--skills .skill-name,
+  .doc--skills .skill-desc {
+    display: block;
+  }
+}
