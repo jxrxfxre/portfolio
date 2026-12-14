@@ -1,1 +1,138 @@
 /* 소유: E (doc-core) — .doc 공통 타이포그래피, .todo 배지, .doc--project. 색은 base.css 변수만 사용 */
+
+/* ---- 공통 카드 ---- */
+.doc {
+  margin: 8px 0 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border, #2a313b);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--fg, #d6dde6);
+  font-family: var(--font-mono, ui-monospace, Menlo, monospace);
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 본문 타이포그래피 ---- */
+.doc h1,
+.doc h2,
+.doc h3,
+.doc h4 {
+  font-weight: 700;
+  line-height: 1.4;
+}
+.doc h1 { font-size: 18px; margin: 0 0 4px; }
+.doc h2 { font-size: 14px; color: var(--accent, #7ee787); margin: 18px 0 6px; }
+.doc h3 { font-size: 14px; color: var(--fg, #d6dde6); margin: 12px 0 4px; }
+.doc h4 { font-size: 13px; color: var(--muted, #7d8896); margin: 10px 0 4px; }
+.doc-body > :first-child { margin-top: 0; }
+.doc-body > :last-child { margin-bottom: 0; }
+
+.doc p { margin: 4px 0; }
+.doc ul,
+.doc ol { margin: 4px 0; padding-left: 20px; }
+.doc li { margin: 2px 0; }
+.doc li::marker { color: var(--muted, #7d8896); }
+.doc strong { color: var(--fg, #d6dde6); }
+.doc em { color: var(--muted, #7d8896); }
+
+.doc a { color: var(--dir, #79c0ff); text-decoration: none; }
+.doc a:hover,
+.doc a:focus-visible { text-decoration: underline; }
+
+.doc code {
+  font-family: inherit;
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.doc pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border, #2a313b);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  white-space: pre;
+}
+.doc pre code { padding: 0; background: none; font-size: 13px; }
+
+.doc blockquote {
+  margin: 8px 0;
+  padding: 2px 12px;
+  border-left: 3px solid var(--border, #2a313b);
+  color: var(--muted, #7d8896);
+}
+.doc hr { border: 0; border-top: 1px dashed var(--border, #2a313b); margin: 14px 0; }
+.doc img { max-width: 100%; border-radius: 6px; }
+
+.doc table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.doc th,
+.doc td { padding: 4px 10px; border: 1px solid var(--border, #2a313b); text-align: left; vertical-align: top; }
+.doc th { color: var(--accent, #7ee787); font-weight: 700; }
+
+/* ---- TODO 배지 (dev 모드에서만 생성됨) ---- */
+.todo {
+  display: inline;
+  padding: 0 6px;
+  border: 1px dashed var(--warn, #e3b341);
+  border-radius: 4px;
+  color: var(--warn, #e3b341);
+  background: rgba(227, 179, 65, 0.08);
+  font-size: 0.85em;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---- project 헤더 카드 ---- */
+.doc--project .doc-header {
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border, #2a313b);
+}
+.doc--project .doc-title { margin: 0 0 4px; }
+.doc--project .doc-summary { margin: 0 0 8px; color: var(--fg, #d6dde6); }
+.doc--project .doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--muted, #7d8896);
+  font-size: 12px;
+}
+.doc--project .doc-meta-key { color: var(--muted, #7d8896); margin-right: 6px; }
+.doc--project .doc-meta-key::after { content: ':'; }
+.doc--project .doc-meta-value { color: var(--fg, #d6dde6); }
+.doc--project .doc-link { color: var(--dir, #79c0ff); }
+.doc--project .doc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.doc--project .doc-tags .tag {
+  margin: 0;
+  padding: 1px 8px;
+  font-size: 12px;
+  border: 1px solid var(--border, #2a313b);
+  border-radius: 999px;
+  color: var(--dir, #79c0ff);
+}
+
+@media (max-width: 480px) {
+  .doc { padding: 12px 12px; font-size: 13px; }
+  .doc--project .doc-meta { flex-direction: column; gap: 2px; }
+}
