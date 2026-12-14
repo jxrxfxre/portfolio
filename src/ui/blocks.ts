@@ -1,5 +1,6 @@
 // 소유: C (ui-terminal)
 import type { DocRenderer, ListEntry, OutputBlock } from '../types';
+import { isTodo } from '../doc/render';
 
 export interface BlockContext {
   docs: DocRenderer;
@@ -63,7 +64,13 @@ export function renderBlock(block: OutputBlock, ctx: BlockContext): HTMLElement 
         btn.type = 'button';
         btn.className = 'entry';
         btn.appendChild(span('entry-name', `${entry.name}/`));
-        if (entry.summary) btn.appendChild(span('entry-summary', entry.summary));
+        // summary 가 TODO(user) 면 배포 모드에서 숨기고 dev 에서는 배지로 표시 (PLAN §3, S5 통합 수정)
+        if (entry.summary && !isTodo(entry.summary)) btn.appendChild(span('entry-summary', entry.summary));
+        else if (entry.summary && ctx.dev) {
+          const s = span('entry-summary', '');
+          s.appendChild(span('todo', entry.summary));
+          btn.appendChild(s);
+        }
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           ctx.onEntryClick(entry);

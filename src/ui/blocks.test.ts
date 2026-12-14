@@ -73,4 +73,13 @@ describe('renderBlock', () => {
     expect(el.querySelector('article.doc .doc-body pre')!.textContent).toContain('샘플 소개');
     warn.mockRestore();
   });
+
+  it('list: TODO(user) summary 는 배포 모드에서 숨기고 dev 에서는 .todo 배지 (S5)', () => {
+    const entries: ListEntry[] = [{ name: 'about', path: '/about', summary: 'TODO(user): 소개' }];
+    const prod = renderBlock({ kind: 'list', entries }, { ...ctx(), dev: false });
+    expect(prod.textContent).not.toContain('TODO');
+    expect(prod.querySelector('.entry-summary')).toBeNull();
+    const dev = renderBlock({ kind: 'list', entries }, ctx());
+    expect(dev.querySelector('.entry-summary .todo')?.textContent).toBe('TODO(user): 소개');
+  });
 });
