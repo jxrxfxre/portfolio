@@ -6,6 +6,8 @@
   → 건너뛰기 구현 예: skip 시 진행 중 Promise 를 기다리지 말고 `term.run('help'); term.setInputEnabled(true);` 만 호출하면 HELLO WORLD 줄은 완성되고 help 는 1번만 출력된다.
 - `setInputEnabled(false)` 는 `.term-inputline.is-disabled` (visibility: hidden) + input readOnly. `true` 면 줄 끝 커서를 떼고 input 에 포커스.
 - 기본 지연: `typeLine` 60ms, `typeCommand` 80ms.
+- `typeLine(text, 0)` (0 이하) 은 타이머 없이 **동기로** 한 줄 전체를 출력한다. 글자당 최소 지연 없음 → 재방문·동작 줄이기의 즉시 결과에 그대로 쓰면 된다.
+- `typeLine` 은 항상 **자기 줄(자기 텍스트 노드)** 에만 쓴다. "마지막 줄"에 쓰지 않으므로, 인트로가 타이핑을 기다리지 않고 `run('help')` 해도 help 는 아래에, HELLO WORLD 는 위 줄에 완성된 채로 남는다.
 
 ## S5
 - 해시 갱신은 `history.replaceState` 로 한다 (뒤로 가기 기록을 쌓지 않음; main.ts 에 hashchange 리스너가 없으므로).

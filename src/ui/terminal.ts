@@ -248,6 +248,12 @@ export function createTerminal(
     pushGroup([line]);
     scrollToBottom();
 
+    // 지연 0 이하면 타이머 없이 동기로 바로 출력 (인트로 즉시 결과용)
+    if (charDelayMs <= 0) {
+      textNode.data = text;
+      return;
+    }
+
     const job: Typing = {
       cancelled: false,
       // 끼어든 출력이 있으면 남은 글자를 한 번에 채운다

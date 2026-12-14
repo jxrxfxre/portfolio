@@ -205,6 +205,32 @@ describe('타이핑', () => {
     expect(line.textContent).toBe('HELLO WORLD');
   });
 
+  it('typeLine 지연 0 이면 호출 즉시(동기) 한 줄 전체 출력', () => {
+    vi.useFakeTimers();
+    term.setInputEnabled(false);
+    void term.typeLine('HELLO WORLD', 0);
+    const line = $('.blk-text.tone-accent');
+    expect(line.textContent).toBe('HELLO WORLD');
+    expect(vi.getTimerCount()).toBe(0);
+    term.run('help');
+    expect($('.term-output').firstElementChild).toBe(line);
+    expect(line.querySelector('.cursor')).toBeNull();
+  });
+
+  it('typeLine 을 기다리지 않고 run 하면: help 는 아래, 남은 글자는 위 줄에 채워짐', async () => {
+    vi.useFakeTimers();
+    const p = term.typeLine('HELLO WORLD', 60);
+    await vi.advanceTimersByTimeAsync(120);
+    term.run('help');
+    const out = $('.term-output');
+    expect(out.children[0]!.textContent).toBe('HELLO WORLD');
+    expect(out.children[1]!.className).toBe('blk blk-prompt');
+    await vi.runAllTimersAsync();
+    await p;
+    expect(out.children[0]!.textContent).toBe('HELLO WORLD');
+    expect(out.lastElementChild!.textContent).toContain('available commands');
+  });
+
   it('typeCommand: mirror 에 타이핑 후 run', async () => {
     vi.useFakeTimers();
     const p = term.typeCommand('help', 10);
