@@ -66,6 +66,14 @@ describe('renderBody', () => {
 });
 
 describe('prod 모드 TODO 숨김', () => {
+  it('원문부터 본문 없이 쓴 제목은 남기고, TODO·주석만 있던 섹션은 지운다 (S5)', () => {
+    const b = renderBody(
+      '### 2023~ · 강사\n\n### 2026 · 해커톤\n- 프로젝트: x\n\n### 2026 · 운영진\n\n## 할 일\nTODO(user): 채우기\n\n## 메모\n<!-- 주석만 -->\n\n### TODO(user): 제목',
+      false,
+    );
+    const hs = Array.from(b.querySelectorAll('h2,h3')).map((h) => h.textContent);
+    expect(hs).toEqual(['2023~ · 강사', '2026 · 해커톤', '2026 · 운영진']);
+  });
   it('리스트 항목 단위', () => {
     const b = renderBody('- email: a@b.c\n- github: TODO(user): 링크\n- 학교 (TODO(user): 재학 여부)', false);
     const items = Array.from(b.querySelectorAll('li')).map((li) => li.textContent);

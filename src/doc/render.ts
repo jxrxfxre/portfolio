@@ -104,7 +104,27 @@ function isBlank(el: Element): boolean {
 // ---------------------------------------------------------------------------
 // prod: TODO 숨김
 
-function hideTodos(body: HTMLElement): void {
+/**
+ * 원문부터 본문이 아무것도 없는 제목 (요소·주석·텍스트 없음).
+ * 예: experience 의 `### 2023~ · 고등부 수학 강사` 처럼 설명 없이 쓴 항목.
+ * TODO 를 지워서 비게 된 섹션이 아니므로 prod 에서도 남긴다 (S5 통합 수정).
+ */
+function isBareHeading(heading: Element): boolean {
+  const level = headingLevel(heading);
+  for (let n = heading.nextSibling; n; n = n.nextSibling) {
+    if (n.nodeType === Node.COMMENT_NODE) return false;
+    if (n.nodeType === Node.TEXT_NODE) {
+      if ((n.textContent ?? '').trim()) return false;
+      continue;
+    }
+    if (n.nodeType !== Node.ELEMENT_NODE) continue;
+    const l = headingLevel(n as Element);
+    return l > 0 && l <= level;
+  }
+  return true;
+}
+
+function hideTodos(body: HTMLElement, bare: Set<Element>): void {
   // 1) 제목 자체가 TODO → 그 섹션 전체 (예: "### TODO(user): 역량 1 제목")
   for (const h of Array.from(body.querySelectorAll('h1,h2,h3,h4,h5,h6'))) {
     if (!body.contains(h) || !(h.textContent ?? '').includes(TODO_MARK)) continue;
@@ -137,6 +157,7 @@ function hideTodos(body: HTMLElement): void {
   // 5) 본문이 비어 버린 섹션 → 제목까지 제거 (깊은 수준부터)
   for (let level = 6; level >= 1; level--) {
     for (const h of Array.from(body.querySelectorAll(`h${level}`))) {
+      if (bare.has(h) && !(h.textContent ?? '').includes(TODO_MARK)) continue;
       if (sectionContent(h).every(isBlank)) {
         sectionContent(h).forEach((el) => el.remove());
         h.remove();
@@ -185,9 +206,11 @@ export function renderBody(markdown: string, dev: boolean): HTMLElement {
   tpl.innerHTML = md.parse(markdown) as string;
   body.appendChild(tpl.content);
 
+  // 주석을 지우기 전에, 원문부터 본문이 없던 제목을 기록한다
+  const bare = new Set(Array.from(body.querySelectorAll('h1,h2,h3,h4,h5,h6')).filter(isBareHeading));
   removeComments(body);
   if (dev) markTodos(body);
-  else hideTodos(body);
+  else hideTodos(body, bare);
   externalLinks(body);
   return body;
 }

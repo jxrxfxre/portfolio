@@ -1,5 +1,5 @@
 ---
-title: TODO(user): 해커톤 서비스 이름
+title: 핀모아
 order: 3
 type: project
 summary: SNS 에서 발견한 장소를 친구들과 하나의 지도에 모으는 모바일 웹앱(PWA)의 React 프론트엔드
@@ -11,7 +11,7 @@ demo: TODO(user)
 stack: [React 19, Vite 5, JavaScript, Kakao Maps SDK, PWA]
 ---
 <!-- 커밋 기준 2026.06~2026.06 (2026-06-27 ~ 2026-06-28). 작업 내역은 main 이 아니라 develop 브랜치에 있음 (main 은 초기 세팅 2커밋) -->
-<!-- 서비스 이름 참고: README 는 Vite 템플릿 그대로라 이름이 없음. 코드(index.html <title>, manifest.webmanifest)상 앱 이름은 "핀모아" -->
+<!-- 서비스 이름 "핀모아": 코드(index.html <title>, manifest.webmanifest)와 사용자 확인 -->
 
 ## 개요
 인스타그램 릴스 같은 SNS 링크에서 장소를 뽑아내 친구들과 함께 쓰는 지도(스페이스)에 모으는 모바일 웹앱의 프론트엔드입니다. 앱 소개 문구는 "릴스로 발견한 장소를 친구들과 한 지도에 모아요" 입니다(`index.html`). React + Vite 로 만든 단일 페이지 앱이며, 홈 화면에 설치하는 PWA 로 동작하고 백엔드 게이트웨이의 REST API 와 연동합니다.
@@ -29,7 +29,10 @@ TODO(user): 해커톤 이름·주제·주최
 - 카카오 로그인 버튼 이미지 적용·로그인 화면 카카오 전용 재구성 (이후 팀원의 API 연동 커밋에서 이메일 로그인 화면으로 바뀌어 최종본에는 남아 있지 않음)
 
 카카오맵 연동(`utils/kakaoMap.js`, `SearchPlaceMap.jsx`), 백엔드 API 연동(`src/api/*`), S3·CloudFront Terraform 배포, 초기 Vite 세팅은 다른 팀원의 커밋입니다.
-TODO(user): 기여 범위 확인 + 기획 보조로 한 일 (코드에 남지 않는 부분)
+
+기획으로는 핀모아 기획을 바탕으로 전반적인 UI 콘셉트와 작동 방식을 핀보드 형태로 전환했습니다.
+
+TODO(user): 기여 범위 확인
 
 ## 주요 기능
 - 스페이스: 친구와 함께 쓰는 공유 지도 생성, 참가코드로 참여, 멤버 관리. 가입 시 개인용 "내 스페이스"를 보장
