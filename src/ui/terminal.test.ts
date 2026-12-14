@@ -349,3 +349,70 @@ describe('출력 보관 한도 (PLAN §1-2-1)', () => {
     expect(toasts()).toHaveLength(0);
   });
 });
+
+describe('PLAN-2: busy 상태·클릭·포커스', () => {
+  it('data-busy: 입력 끔·타이핑 중 true, 끝나면 false', async () => {
+    vi.useFakeTimers();
+    expect(term.root.dataset.busy).toBe('false');
+    term.setInputEnabled(false);
+    expect(term.root.dataset.busy).toBe('true');
+    term.setInputEnabled(true);
+    expect(term.root.dataset.busy).toBe('false');
+
+    const p = term.typeCommand('ls', 10);
+    expect(term.root.dataset.busy).toBe('true');
+    await vi.advanceTimersByTimeAsync(100);
+    await p;
+    expect(term.root.dataset.busy).toBe('false');
+
+    const q = term.typeLine('HELLO', 10);
+    expect(term.root.dataset.busy).toBe('true');
+    term.run('pwd'); // 끼어들면 타이핑 정리
+    expect(term.root.dataset.busy).toBe('false');
+    await vi.advanceTimersByTimeAsync(20);
+    await q;
+  });
+
+  it('busy 중 디렉터리 항목 클릭은 무시', () => {
+    term.run('ls');
+    term.setInputEnabled(false);
+    $$('.blk-list .entry')[0]!.click();
+    expect(commands()).toEqual(['ls']);
+    term.setInputEnabled(true);
+    $$('.blk-list .entry')[0]!.click();
+    expect(commands()).toEqual(['ls', 'cd about']);
+  });
+
+  it('클릭으로 실행한 명령도 history 에 남고 ↑ 로 불러온다', () => {
+    term.run('ls');
+    $$('.blk-list .entry')[2]!.click();
+    expect(shell.history()).toEqual(['ls', 'cd projects']);
+    key('ArrowUp');
+    expect(input().value).toBe('cd projects');
+  });
+
+  it('항목 pointerdown 은 기본 동작(포커스 이동)을 막는다', () => {
+    term.run('ls');
+    const ev = new Event('pointerdown', { cancelable: true });
+    $$('.blk-list .entry')[0]!.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+  });
+
+  it('run 은 입력창에 포커스를 주지 않는다', () => {
+    input().blur();
+    term.run('ls');
+    expect(document.activeElement).not.toBe(input());
+  });
+
+  it('터치 기기(pointer: coarse)에서는 setInputEnabled(true) 가 포커스를 주지 않는다', () => {
+    vi.stubGlobal('matchMedia', vi.fn((q: string) => ({ matches: q.includes('coarse'), media: q }) as unknown as MediaQueryList));
+    try {
+      input().blur();
+      term.setInputEnabled(false);
+      term.setInputEnabled(true);
+      expect(document.activeElement).not.toBe(input());
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

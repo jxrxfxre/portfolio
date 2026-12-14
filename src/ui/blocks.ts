@@ -71,6 +71,8 @@ export function renderBlock(block: OutputBlock, ctx: BlockContext): HTMLElement 
           s.appendChild(span('todo', entry.summary));
           btn.appendChild(s);
         }
+        // PLAN-2 §2-5: 포커스를 가져가지 않아 가상 키보드가 뜨지 않게
+        btn.addEventListener('pointerdown', (e) => e.preventDefault());
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           ctx.onEntryClick(entry);

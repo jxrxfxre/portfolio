@@ -1,0 +1,59 @@
+/* 소유: N (phase2 ui) — 바로가기 바 (PLAN-2 §2-4). 색은 base.css 변수만 */
+
+.term-window:has(> .term-quickbar) {
+  --quickbar-h: 45px; /* 토스트 위치 계산용 (terminal.css) */
+}
+
+.term-quickbar {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--border, #2a313b);
+  background: var(--bar, #1a1f26);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border, #2a313b) transparent;
+}
+.term-quickbar::-webkit-scrollbar {
+  height: 4px;
+}
+.term-quickbar::-webkit-scrollbar-thumb {
+  background: var(--border, #2a313b);
+  border-radius: 2px;
+}
+
+.qb-btn {
+  flex: 0 0 auto;
+  appearance: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #2a313b);
+  border-radius: 6px;
+  background: none;
+  color: var(--dir, #79c0ff);
+  font: inherit;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.qb-btn:hover,
+.qb-btn:focus-visible {
+  border-color: var(--dir, #79c0ff);
+  background: color-mix(in srgb, var(--dir, #79c0ff) 10%, transparent);
+  outline: none;
+}
+
+.term-window[data-busy='true'] .qb-btn {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .term-window:has(> .term-quickbar) {
+    --quickbar-h: 57px;
+  }
+}

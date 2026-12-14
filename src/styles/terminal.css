@@ -155,7 +155,8 @@
 .term-toast {
   position: absolute;
   right: 16px;
-  bottom: 16px;
+  /* 바로가기 바 위에 뜬다 (--quickbar-h 는 quickbar.css 가 정함, PLAN-2 §2-4) */
+  bottom: calc(var(--quickbar-h, 0px) + 16px);
   z-index: 10;
   max-width: min(320px, calc(100% - 32px));
   display: flex;
@@ -197,13 +198,18 @@
   .blk-list {
     grid-template-columns: 1fr;
   }
-  .entry {
-    min-height: 40px;
-  }
   .term-toast {
     left: 12px;
     right: 12px;
-    bottom: 12px;
+    bottom: calc(var(--quickbar-h, 0px) + 12px);
     max-width: none;
+  }
+}
+
+/* PLAN-2 §2-5: 터치 기기에서 클릭 가능한 요소는 최소 44px (기존 40px 대체) */
+@media (pointer: coarse) {
+  .entry,
+  .qb-btn {
+    min-height: 44px;
   }
 }

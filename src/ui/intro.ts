@@ -2,16 +2,16 @@
 import type { TerminalApi } from '../types';
 
 export const INTRO_TEXT = 'HELLO WORLD';
-export const INTRO_COMMAND = 'help';
+export const INTRO_COMMAND = 'ls';
 export const INTRO_CHAR_DELAY_MS = 60;
-export const INTRO_HOLD_MS = 4000;
+export const INTRO_HOLD_MS = 1000;
 export const INTRO_STORAGE_KEY = 'portfolio:intro-played';
 
 /**
- * PLAN §1-1. 끝나면 입력 활성화 상태로 돌려준다.
+ * PLAN §1-1 (PLAN-2 §2-1 로 대체: 1초 대기 후 ls). 끝나면 입력 활성화 상태로 돌려준다.
  *
- * 재생: 입력 끔 → HELLO WORLD 타이핑 → 4초 대기(C 가 줄 끝 커서를 깜빡임) → 입력 켬 → help 타이핑·실행
- * 건너뛰기(keydown/pointerdown) 또는 재방문·reduced-motion: HELLO WORLD + help 실행 결과 상태로 바로 간다.
+ * 재생: 입력 끔 → HELLO WORLD 타이핑 → 1초 대기(C 가 줄 끝 커서를 깜빡임) → 입력 켬 → ls 타이핑·실행
+ * 건너뛰기(keydown/pointerdown) 또는 재방문·reduced-motion: HELLO WORLD + ls 실행 결과 상태로 바로 간다.
  * `opts.force` 면 재방문·reduced-motion 과 관계없이 재생한다.
  */
 export async function playIntro(term: TerminalApi, opts: { force?: boolean } = {}): Promise<void> {
@@ -41,7 +41,7 @@ export async function playIntro(term: TerminalApi, opts: { force?: boolean } = {
       term.run(INTRO_COMMAND);
       return;
     }
-    // 여기부터는 typeCommand 가 help 를 직접 실행하므로 건너뛰기를 받지 않는다 (중복 실행 방지).
+    // 여기부터는 typeCommand 가 ls 를 직접 실행하므로 건너뛰기를 받지 않는다 (중복 실행 방지).
     skip.dispose();
     await term.typeCommand(INTRO_COMMAND);
   } finally {

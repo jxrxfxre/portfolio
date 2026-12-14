@@ -45,7 +45,7 @@ function fakeTerminal() {
   return { term, calls, output, isEnabled: () => enabled, names: () => calls.map((c) => `${c.fn}:${String(c.arg)}`) };
 }
 
-const helpRuns = (output: string[]) => output.filter((l) => l === '$ help').length;
+const lsRuns = (output: string[]) => output.filter((l) => l === '$ ls').length;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -59,7 +59,7 @@ afterEach(() => {
 });
 
 describe('playIntro: 첫 방문 재생', () => {
-  it('HELLO WORLD 타이핑 → 4초 대기 → 입력 켬 → help 타이핑 순서로 호출한다', async () => {
+  it('HELLO WORLD 타이핑 → 1초 대기 → 입력 켬 → ls 타이핑 순서로 호출한다', async () => {
     const t = fakeTerminal();
     const done = playIntro(t.term);
 
@@ -72,9 +72,9 @@ describe('playIntro: 첫 방문 재생', () => {
     await vi.advanceTimersByTimeAsync(660);
     expect(t.output[0]).toBe('HELLO WORLD');
 
-    // 4초가 다 지나기 전에는 help 가 나오지 않는다
-    await vi.advanceTimersByTimeAsync(3999);
-    expect(t.names()).not.toContain('typeCommand:help');
+    // 1초가 다 지나기 전에는 ls 가 나오지 않는다
+    await vi.advanceTimersByTimeAsync(999);
+    expect(t.names()).not.toContain('typeCommand:ls');
     expect(t.isEnabled()).toBe(false);
 
     await vi.advanceTimersByTimeAsync(1);
@@ -82,24 +82,24 @@ describe('playIntro: 첫 방문 재생', () => {
       'setInputEnabled:false',
       'typeLine:HELLO WORLD',
       'setInputEnabled:true',
-      'typeCommand:help',
+      'typeCommand:ls',
     ]);
     const typeCommand = t.calls.find((c) => c.fn === 'typeCommand')!;
-    expect(typeCommand.at).toBe(660 + 4000);
+    expect(typeCommand.at).toBe(660 + 1000);
 
     await vi.runAllTimersAsync();
     await done;
-    expect(t.output).toEqual(['HELLO WORLD', '$ help']);
+    expect(t.output).toEqual(['HELLO WORLD', '$ ls']);
     expect(t.isEnabled()).toBe(true);
     expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).not.toBeNull();
   });
 });
 
 describe('playIntro: 건너뛰기', () => {
-  it('4초 대기 중 keydown → 바로 help 실행, 출력은 한 번만', async () => {
+  it('1초 대기 중 keydown → 바로 ls 실행, 출력은 한 번만', async () => {
     const t = fakeTerminal();
     const done = playIntro(t.term);
-    await vi.advanceTimersByTimeAsync(660 + 1000);
+    await vi.advanceTimersByTimeAsync(660 + 500);
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
     await vi.advanceTimersByTimeAsync(0);
@@ -109,12 +109,12 @@ describe('playIntro: 건너뛰기', () => {
       'setInputEnabled:false',
       'typeLine:HELLO WORLD',
       'setInputEnabled:true',
-      'run:help',
+      'run:ls',
     ]);
 
     await vi.runAllTimersAsync();
-    expect(t.output).toEqual(['HELLO WORLD', '$ help']);
-    expect(helpRuns(t.output)).toBe(1);
+    expect(t.output).toEqual(['HELLO WORLD', '$ ls']);
+    expect(lsRuns(t.output)).toBe(1);
     expect(t.isEnabled()).toBe(true);
   });
 
@@ -126,27 +126,27 @@ describe('playIntro: 건너뛰기', () => {
     window.dispatchEvent(new Event('pointerdown'));
     await vi.advanceTimersByTimeAsync(0);
     await done;
-    expect(t.names()).toContain('run:help');
-    expect(t.names()).not.toContain('typeCommand:help');
+    expect(t.names()).toContain('run:ls');
+    expect(t.names()).not.toContain('typeCommand:ls');
     expect(t.isEnabled()).toBe(true);
 
     await vi.runAllTimersAsync();
-    // HELLO WORLD 줄은 하나, help 실행도 하나
-    expect(t.output).toEqual(['HELLO WORLD', '$ help']);
+    // HELLO WORLD 줄은 하나, ls 실행도 하나
+    expect(t.output).toEqual(['HELLO WORLD', '$ ls']);
   });
 
-  it('help 타이핑이 시작된 뒤의 입력은 무시한다 (help 가 두 번 실행되지 않음)', async () => {
+  it('ls 타이핑이 시작된 뒤의 입력은 무시한다 (ls 가 두 번 실행되지 않음)', async () => {
     const t = fakeTerminal();
     const done = playIntro(t.term);
-    await vi.advanceTimersByTimeAsync(660 + 4000 + 50);
-    expect(t.names()).toContain('typeCommand:help');
+    await vi.advanceTimersByTimeAsync(660 + 1000 + 50);
+    expect(t.names()).toContain('typeCommand:ls');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await vi.runAllTimersAsync();
     await done;
 
-    expect(t.names()).not.toContain('run:help');
-    expect(helpRuns(t.output)).toBe(1);
+    expect(t.names()).not.toContain('run:ls');
+    expect(lsRuns(t.output)).toBe(1);
   });
 
   it('끝난 뒤에는 리스너가 남지 않는다', async () => {
@@ -160,7 +160,7 @@ describe('playIntro: 건너뛰기', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
     await vi.runAllTimersAsync();
-    expect(helpRuns(t.output)).toBe(1);
+    expect(lsRuns(t.output)).toBe(1);
   });
 });
 
@@ -168,9 +168,9 @@ describe('playIntro: 즉시 결과', () => {
   async function expectInstant(t: ReturnType<typeof fakeTerminal>, done: Promise<void>) {
     await vi.advanceTimersByTimeAsync(0);
     await done;
-    expect(t.names()).toEqual(['setInputEnabled:true', 'typeLine:HELLO WORLD', 'run:help']);
+    expect(t.names()).toEqual(['setInputEnabled:true', 'typeLine:HELLO WORLD', 'run:ls']);
     expect(t.calls[1]).toMatchObject({ delay: 0 });
-    expect(t.output).toEqual(['HELLO WORLD', '$ help']);
+    expect(t.output).toEqual(['HELLO WORLD', '$ ls']);
     expect(t.isEnabled()).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
   }
@@ -200,7 +200,7 @@ describe('playIntro: 즉시 결과', () => {
       'setInputEnabled:false',
       'typeLine:HELLO WORLD',
       'setInputEnabled:true',
-      'typeCommand:help',
+      'typeCommand:ls',
     ]);
   });
 
@@ -215,6 +215,6 @@ describe('playIntro: 즉시 결과', () => {
     const done = playIntro(t.term);
     await vi.runAllTimersAsync();
     await expect(done).resolves.toBeUndefined();
-    expect(t.names()).toContain('typeCommand:help');
+    expect(t.names()).toContain('typeCommand:ls');
   });
 });

@@ -3,12 +3,14 @@ import './styles/base.css';
 import './styles/terminal.css';
 import './styles/doc.css';
 import './styles/doc-sections.css';
+import './styles/quickbar.css';
 import type { Shell } from './types';
 import { loadContentTree } from './core/vfs';
 import { createShell } from './core/shell';
 import { createDocRenderer } from './doc/render';
 import { createTerminal } from './ui/terminal';
 import { playIntro } from './ui/intro';
+import { mountQuickbar } from './ui/quickbar';
 import { createMockShell } from './ui/__mock__/shell.mock';
 
 async function main(): Promise<void> {
@@ -26,6 +28,7 @@ async function main(): Promise<void> {
   }
 
   const term = createTerminal(mount, shell, createDocRenderer(), { dev });
+  mountQuickbar(term.root, term); // PLAN-2 §2-4
   await playIntro(term);
 
   const hash = decodeURIComponent(location.hash.replace(/^#/, ''));

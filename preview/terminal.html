@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/terminal.css" />
     <link rel="stylesheet" href="/src/styles/doc.css" />
+    <link rel="stylesheet" href="/src/styles/quickbar.css" />
   </head>
   <body>
     <div id="app">
@@ -58,6 +59,12 @@ tip: type 'ls' to start, or click any item.</div>
             <input class="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command input" />
           </div>
         </div>
+        <nav class="term-quickbar" aria-label="quick commands">
+          <button class="qb-btn" type="button" data-command="cd ~">cd ~</button>
+          <button class="qb-btn" type="button" data-command="ls projects">ls projects</button>
+          <button class="qb-btn" type="button" data-command="cd ..">cd ..</button>
+          <button class="qb-btn" type="button" data-command="help">help</button>
+        </nav>
       </div>
     </div>
   </body>

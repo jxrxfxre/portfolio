@@ -82,8 +82,25 @@ export function createTerminal(
   const ctx: BlockContext = {
     docs,
     dev: opts.dev,
-    onEntryClick: (entry) => run(entryCommand(entry, shell.cwd)),
+    onEntryClick: (entry) => {
+      if (busy()) return; // PLAN-2 §2-2: 실행 중 클릭 무시
+      run(entryCommand(entry, shell.cwd));
+    },
   };
+
+  /** PLAN-2 §2-2: busy = 입력 꺼짐 또는 타이핑 중. .term-window[data-busy] 로 항상 반영 */
+  function busy(): boolean {
+    return !inputEnabled || typing !== null;
+  }
+
+  function syncBusy(): void {
+    root.dataset.busy = String(busy());
+  }
+
+  function setTyping(job: Typing | null): void {
+    typing = job;
+    syncBusy();
+  }
 
   function refreshPrompt(): void {
     for (const s of promptSpans) s.remove();
@@ -113,7 +130,7 @@ export function createTerminal(
   function interruptTyping(): void {
     if (typing) {
       typing.interrupt();
-      typing = null;
+      setTyping(null);
     }
   }
 
@@ -222,7 +239,7 @@ export function createTerminal(
         setMirror('');
       },
     };
-    typing = job;
+    setTyping(job);
     setMirror('');
     for (const ch of command) {
       if (job.cancelled) return;
@@ -230,7 +247,7 @@ export function createTerminal(
       await sleep(charDelayMs);
     }
     if (job.cancelled) return;
-    typing = null;
+    setTyping(null);
     setMirror('');
     run(command);
   }
@@ -262,22 +279,32 @@ export function createTerminal(
         textNode.data = text;
       },
     };
-    typing = job;
+    setTyping(job);
     for (const ch of text) {
       if (job.cancelled) return;
       textNode.data += ch;
       await sleep(charDelayMs);
     }
-    if (typing === job) typing = null;
+    if (typing === job) setTyping(null);
   }
 
   function setInputEnabled(enabled: boolean): void {
     inputEnabled = enabled;
     inputline.classList.toggle('is-disabled', !enabled);
     input.readOnly = !enabled;
+    syncBusy();
     if (enabled) {
       detachLineCursor();
-      if (!typing) focusInput();
+      // PLAN-2 §2-5: 터치 기기에서는 자동 포커스로 가상 키보드를 띄우지 않는다
+      if (!typing && !isCoarsePointer()) focusInput();
+    }
+  }
+
+  function isCoarsePointer(): boolean {
+    try {
+      return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    } catch {
+      return false;
     }
   }
 
@@ -290,7 +317,6 @@ export function createTerminal(
   }
 
   // ── 입력 ────────────────────────────────────────────────
-  const busy = () => !inputEnabled || typing !== null;
 
   input.addEventListener('input', () => {
     if (busy()) {
@@ -370,6 +396,7 @@ export function createTerminal(
   });
 
   refreshPrompt();
+  syncBusy();
 
   return {
     root,
