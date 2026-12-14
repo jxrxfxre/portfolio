@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- [LOCKED] DOM 클래스 계약의 정적 견본. C 는 이 구조를 그대로 생성하고, D 는 이 파일을 보며 테마를 만든다. /portfolio/preview/terminal.html -->
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>preview · terminal</title>
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/terminal.css" />
+    <link rel="stylesheet" href="/src/styles/doc.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="term-window">
+        <div class="term-titlebar">
+          <span class="term-dots"><span></span><span></span><span></span></span>
+          <span class="term-title">jxrxfxre@portfolio: ~/projects</span>
+        </div>
+        <div class="term-body">
+          <div class="term-output" aria-live="polite">
+            <div class="blk blk-text tone-accent">HELLO WORLD</div>
+            <div class="blk blk-prompt">
+              <span class="prompt-user">jxrxfxre@portfolio</span><span class="prompt-sep">:</span><span class="prompt-cwd">~</span><span class="prompt-sym">$</span>
+              <span class="prompt-cmd">help</span>
+            </div>
+            <div class="blk blk-text tone-muted">available commands:
+  ls [path]   list directories
+  cd [path]   open a directory
+  pwd         print current directory
+  history     show command history
+  whoami      who am I
+  clear       clear the screen
+tip: type 'ls' to start, or click any item.</div>
+            <div class="blk blk-prompt">
+              <span class="prompt-user">jxrxfxre@portfolio</span><span class="prompt-sep">:</span><span class="prompt-cwd">~</span><span class="prompt-sym">$</span>
+              <span class="prompt-cmd">ls</span>
+            </div>
+            <div class="blk blk-list">
+              <button class="entry" type="button"><span class="entry-name">about/</span><span class="entry-summary">한 줄 소개</span></button>
+              <button class="entry" type="button"><span class="entry-name">skills/</span><span class="entry-summary">사용 기술</span></button>
+              <button class="entry" type="button"><span class="entry-name">projects/</span><span class="entry-summary">참여 프로젝트 4개</span></button>
+              <button class="entry" type="button"><span class="entry-name">experience/</span><span class="entry-summary">활동과 경력</span></button>
+              <button class="entry" type="button"><span class="entry-name">contact/</span><span class="entry-summary">연락처</span></button>
+            </div>
+            <div class="blk blk-prompt">
+              <span class="prompt-user">jxrxfxre@portfolio</span><span class="prompt-sep">:</span><span class="prompt-cwd">~</span><span class="prompt-sym">$</span>
+              <span class="prompt-cmd">cd projects</span>
+            </div>
+            <div class="blk blk-doc">
+              <article class="doc doc--list"><div class="doc-body"><p>(문서 렌더 결과가 들어가는 자리)</p></div></article>
+            </div>
+            <div class="blk blk-text tone-error">command not found: cat — type 'help'</div>
+            <div class="blk blk-text tone-muted">help 출력 등 보조 텍스트</div>
+          </div>
+          <div class="term-inputline">
+            <span class="prompt-user">jxrxfxre@portfolio</span><span class="prompt-sep">:</span><span class="prompt-cwd">~/projects</span><span class="prompt-sym">$</span>
+            <span class="input-mirror">cd alp</span><span class="cursor" aria-hidden="true"></span>
+            <input class="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command input" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

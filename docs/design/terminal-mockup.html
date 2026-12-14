@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>terminal mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/index.css" />
+<style>
+  :root {
+    --bg: #0b0d10; --win: #11151a; --bar: #1a1f26; --fg: #d6dde6; --muted: #7d8896;
+    --accent: #7ee787; --dir: #79c0ff; --error: #ff7b72; --warn: #e3b341; --border: #2a313b;
+    --font-mono: 'JetBrains Mono', 'D2Coding', ui-monospace, Menlo, monospace; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.6 var(--font-mono); min-height: 100vh; }
+
+  /* 창 */
+  .stage { display: flex; justify-content: center; padding: 32px 16px; height: 100vh; }
+  .term-window { position: relative; width: 100%; max-width: 960px; height: 100%; max-height: 85vh; display: flex; flex-direction: column;
+    background: var(--win); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,.5); overflow: hidden; }
+  body.full .stage { padding: 0; }
+  body.full .term-window { max-width: none; max-height: none; border-radius: 0; border: 0; }
+  .term-titlebar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bar); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .term-dots { display: flex; gap: 6px; }
+  .term-dots span { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .term-dots span:nth-child(2) { background: #febc2e; } .term-dots span:nth-child(3) { background: #28c840; }
+  .term-title { flex: 1; text-align: center; margin-right: 50px; }
+  .term-body { flex: 1; overflow-y: auto; padding: 14px 18px 24px; cursor: text; }
+
+  /* 블록 */
+  .blk { margin: 2px 0; white-space: pre-wrap; word-break: break-word; }
+  .prompt-user { color: var(--accent); } .prompt-cwd { color: var(--dir); } .prompt-sym { margin: 0 8px 0 2px; color: var(--muted); }
+  .tone-accent { color: var(--accent); } .tone-muted { color: var(--muted); } .tone-error { color: var(--error); }
+
+  /* ls: grid */
+  .blk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 16px; margin: 4px 0 10px; }
+  .entry { all: unset; cursor: pointer; padding: 4px 6px; border-radius: 4px; min-height: 32px; display: flex; flex-direction: column; justify-content: center; }
+  .entry:hover, .entry:focus-visible { background: rgba(121,192,255,.1); outline: none; }
+  .entry-name { color: var(--dir); font-weight: 600; }
+  .entry-summary { color: var(--muted); font-size: 12px; }
+  /* ls: 세로 */
+  body.ls-col .blk-list { display: block; }
+  body.ls-col .entry { flex-direction: row; gap: 0; width: 100%; box-sizing: border-box; }
+  body.ls-col .entry-name { display: inline-block; width: 26ch; flex-shrink: 0; }
+  body.ls-col .entry-name::before { content: 'drwxr-xr-x  '; color: var(--muted); font-weight: 400; }
+
+  /* 문서: rich */
+  .doc { margin: 8px 0 12px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,.02); white-space: normal; }
+  .doc h1 { font-size: 18px; margin: 0 0 4px; } .doc h2 { font-size: 14px; color: var(--accent); margin: 16px 0 6px; }
+  .doc p { margin: 4px 0; } .doc ul { margin: 4px 0; padding-left: 18px; }
+  .doc .meta { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .doc .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .doc .tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--dir); }
+  .doc .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .doc .card { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+  .doc .card b { display: block; } .doc .card small { color: var(--muted); }
+  .doc a { color: var(--dir); }
+  /* 문서: plain */
+  body.doc-plain .doc { border: 0; padding: 0; background: none; }
+  body.doc-plain .doc h1 { font-size: 14px; } body.doc-plain .doc h1::before { content: '# '; color: var(--muted); }
+  body.doc-plain .doc h2 { font-size: 14px; } body.doc-plain .doc h2::before { content: '## '; color: var(--muted); }
+  body.doc-plain .doc .tags { gap: 0; } body.doc-plain .doc .tag { border: 0; padding: 0 8px 0 0; }
+  body.doc-plain .doc .tag::before { content: '['; color: var(--muted); } body.doc-plain .doc .tag::after { content: ']'; color: var(--muted); }
+  body.doc-plain .doc .cards { display: block; } body.doc-plain .doc .card { border: 0; padding: 2px 0; }
+  body.doc-plain .doc .card b { display: inline; } body.doc-plain .doc .card b::after { content: ' — '; color: var(--muted); }
+
+  /* 입력 줄 */
+  .term-inputline { display: flex; align-items: center; position: relative; }
+  .input-mirror { white-space: pre; }
+  .cursor { display: inline-block; width: 8px; height: 1.15em; background: var(--fg); animation: blink 1s steps(1) infinite; vertical-align: text-bottom; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .term-input { position: absolute; opacity: 0; left: 0; width: 1px; height: 1px; border: 0; padding: 0; }
+  .disabled .term-inputline { visibility: hidden; }
+
+  /* 토스트 */
+  .term-toast { position: absolute; right: 16px; bottom: 16px; max-width: 320px; display: flex; gap: 10px; align-items: flex-start;
+    background: var(--bar); border: 1px solid var(--warn); color: var(--fg); padding: 10px 12px; border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .toast-close { all: unset; cursor: pointer; color: var(--muted); }
+
+  @media (max-width: 600px) {
+    .stage { padding: 0; height: 100vh; }
+    .term-window { max-height: none; border-radius: 0; border: 0; }
+    .term-title { margin-right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="term-window" id="win">
+    <div class="term-titlebar"><span class="term-dots"><span></span><span></span><span></span></span><span class="term-title" id="title">jxrxfxre@portfolio: ~</span></div>
+    <div class="term-body" id="body">
+      <div class="term-output" id="out" aria-live="polite"></div>
+      <div class="term-inputline" id="inputline">
+        <span class="prompt-user">jxrxfxre@portfolio</span>:<span class="prompt-cwd" id="pcwd">~</span><span class="prompt-sym">$</span><span class="input-mirror" id="mirror"></span><span class="cursor"></span>
+        <input class="term-input" id="input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command input" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 목업 데이터 (실제 내용 아님) ─────────────────────────────
+const P = (name, title, team, role, stack) => ({ name, summary: `${team} · ${role}`, doc: { kind: 'project', title, team, role, stack } });
+const TREE = {
+  name: '', children: [
+    { name: 'about', summary: '한 줄 소개 (샘플)', doc: { kind: 'about' } },
+    { name: 'skills', summary: '사용 기술', doc: { kind: 'skills' } },
+    { name: 'projects', summary: '참여 프로젝트 4개', doc: null, children: [
+      P('youtube-summary-api', 'YouTube Summary API', '개인', '기획 · 개발 전체', ['Python', '예시 태그']),
+      P('book-rental-server', 'Book Rental Server', '개인', '기획 · 개발 전체', ['예시 태그']),
+      P('mesh-letato-frontend', '해커톤 서비스 (샘플 이름)', '7인 팀', '프론트엔드 · 기획 보조', ['예시 태그']),
+      P('kirothon-035', '해커톤 서비스 (샘플 이름)', '팀', '프론트엔드 · 기획', ['예시 태그']),
+    ]},
+    { name: 'experience', summary: '활동과 경력', doc: { kind: 'experience' } },
+    { name: 'contact', summary: '연락처', doc: { kind: 'contact' } },
+  ]
+};
+(function link(n, path) { n.path = path; (n.children || []).forEach(c => link(c, (path === '/' ? '' : path) + '/' + c.name)); })(TREE, '/');
+
+function docHTML(d) {
+  const S = '<p class="tone-muted">샘플 문장입니다. 실제 내용은 콘텐츠 세션이 채웁니다.</p>';
+  if (d.kind === 'project') return `<h1>${d.title}</h1>
+    <div class="meta"><span>기간: 샘플</span><span>${d.team}</span><span>${d.role}</span><a href="#" onclick="return false">repo ↗</a></div>
+    <div class="tags">${d.stack.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+    <h2>개요</h2>${S}<h2>주요 기능</h2><ul><li>샘플 기능 1</li><li>샘플 기능 2</li></ul>
+    <h2>사용 기술</h2><ul><li><b>예시 기술</b> — 어디에 썼는지 (샘플)</li></ul><h2>트러블슈팅</h2>${S}`;
+  if (d.kind === 'about') return `<h1>About</h1>${S}<h2>핵심 역량</h2><div class="cards">
+    ${['역량 A', '역량 B', '역량 C'].map(t => `<div class="card"><b>${t}</b><small>설명 샘플 · 도구 샘플</small></div>`).join('')}</div>`;
+  if (d.kind === 'skills') return `<h1>Skills</h1>${['Backend', 'Frontend', 'Infra · Tools'].map(g => `<h2>${g}</h2><ul><li><b>예시 기술</b> — 사용 프로젝트 (샘플)</li></ul>`).join('')}`;
+  if (d.kind === 'experience') return `<h1>Experience</h1><h2>YYYY.MM · 샘플 활동</h2>${S}<h2>YYYY.MM · 샘플 활동</h2>${S}`;
+  if (d.kind === 'contact') return `<h1>Contact</h1><ul><li>email: sample@example.com</li><li>github: github.com/sample</li></ul>`;
+  return '';
+}
+
+const HELP = `available commands:
+  ls [path]   list directories
+  cd [path]   open a directory
+  pwd         print current directory
+  history     show command history
+  whoami      who am I
+  clear       clear the screen
+tip: type 'ls' to start, or click any item.`;
+
+// ── 터미널 ───────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const out = $('out'), body = $('body'), input = $('input'), mirror = $('mirror');
+const LIMIT = 15; let groups = [], toasted = false, cwd = '/', hist = [], hi = 0, busy = false, introAbort = null;
+const disp = p => p === '/' ? '~' : '~' + p;
+const find = p => { let n = TREE; if (p === '/') return n; for (const s of p.slice(1).split('/')) { n = (n.children || []).find(c => c.name === s); if (!n) return null; } return n; };
+function resolve(arg) {
+  if (!arg || arg === '~') return '/';
+  let parts = arg.startsWith('/') || arg.startsWith('~') ? [] : (cwd === '/' ? [] : cwd.slice(1).split('/'));
+  for (const s of arg.replace(/^~\/?/, '').split('/')) { if (s === '..') parts.pop(); else if (s && s !== '.') parts.push(s); }
+  return '/' + parts.join('/');
+}
+const el = (cls, html) => { const d = document.createElement('div'); d.className = 'blk ' + cls; if (html != null) d.innerHTML = html; return d; };
+const promptEl = (c, cmd) => el('blk-prompt', `<span class="prompt-user">jxrxfxre@portfolio</span>:<span class="prompt-cwd">${disp(c)}</span><span class="prompt-sym">$</span><span class="prompt-cmd"></span>`);
+function listEl(n) {
+  const d = el('blk-list');
+  for (const c of n.children || []) {
+    const b = document.createElement('button'); b.className = 'entry'; b.type = 'button';
+    b.innerHTML = `<span class="entry-name">${c.name}/</span><span class="entry-summary">${c.summary || ''}</span>`;
+    b.onclick = e => { e.stopPropagation(); if (busy) return; const par = c.path.slice(0, c.path.lastIndexOf('/')) || '/'; run('cd ' + (par === cwd ? c.name : disp(c.path))); };
+    d.appendChild(b);
+  }
+  return d;
+}
+function exec(line) {
+  const [cmd = '', arg = ''] = line.trim().split(/\s+/);
+  if (!cmd) return [];
+  if (cmd === 'help') return [el('tone-muted', HELP)];
+  if (cmd === 'pwd') return [el('', disp(cwd))];
+  if (cmd === 'clear') return 'CLEAR';
+  if (cmd === 'ls' || cmd === 'cd') {
+    const n = find(resolve(arg));
+    if (!n) return [el('tone-error', `${cmd}: no such directory: ${arg}`)];
+    if (cmd === 'ls') return [listEl(n)];
+    cwd = n.path; $('pcwd').textContent = disp(cwd); $('title').textContent = 'jxrxfxre@portfolio: ' + disp(cwd);
+    const r = []; if (n.doc) { const d = el('blk-doc'); const a = document.createElement('article'); a.className = 'doc'; a.innerHTML = docHTML(n.doc); d.appendChild(a); r.push(d); }
+    if (n.children) r.push(listEl(n)); return r;
+  }
+  return [el('tone-error', `command not found: ${cmd} — type 'help'`)];
+}
+function push(nodes) {
+  nodes.forEach(n => out.appendChild(n)); groups.push(nodes);
+  if (groups.length > LIMIT) {
+    const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
+    const old = groups.shift(); let h = 0; old.forEach(n => { h += n.offsetHeight; n.remove(); });
+    if (!atBottom) body.scrollTop -= h;
+    if (!toasted) { toasted = true; toast('출력은 최근 15개 명령까지만 보관됩니다. 오래된 명령부터 지워집니다.'); }
+  }
+}
+function run(line) {
+  const p = promptEl(cwd); p.querySelector('.prompt-cmd').textContent = line;
+  if (line.trim()) hist.push(line); hi = hist.length;
+  const r = exec(line);
+  if (r === 'CLEAR') { out.innerHTML = ''; groups = []; }
+  else push([p, ...r]);
+  body.scrollTop = body.scrollHeight;
+}
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'term-toast'; t.setAttribute('role', 'status');
+  t.innerHTML = `<span class="toast-msg">${msg}</span><button class="toast-close" aria-label="닫기">×</button>`;
+  t.querySelector('button').onclick = () => t.remove(); $('win').appendChild(t); setTimeout(() => t.remove(), 4000);
+}
+
+// 입력
+body.addEventListener('click', () => { if (!getSelection().toString()) input.focus(); });
+input.addEventListener('input', () => { mirror.textContent = input.value; });
+input.addEventListener('keydown', e => {
+  if (busy) return;
+  if (e.key === 'Enter') { const v = input.value; input.value = ''; mirror.textContent = ''; run(v); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault(); hi = Math.max(0, Math.min(hist.length, hi + (e.key === 'ArrowUp' ? -1 : 1)));
+    input.value = hist[hi] || ''; mirror.textContent = input.value;
+  } else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); run('clear'); }
+});
+
+// 인트로: HELLO WORLD 타이핑 → 커서 4초 깜빡임 → 줄바꿈 → help 타이핑 후 실행
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function intro() {
+  let skip = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const onSkip = () => { skip = true; };
+  addEventListener('keydown', onSkip, { once: true }); addEventListener('pointerdown', onSkip, { once: true });
+  const wait = async ms => { for (let t = 0; t < ms && !skip; t += 50) await sleep(50); };
+  busy = true; document.body.classList.add('disabled');
+  const hello = el('tone-accent', ''); const txt = document.createElement('span'); const cur = document.createElement('span'); cur.className = 'cursor';
+  hello.append(txt, cur); out.appendChild(hello); groups.push([hello]);
+  for (const ch of 'HELLO WORLD') { txt.textContent += ch; if (!skip) await wait(60); }
+  await wait(4000);
+  cur.remove(); document.body.classList.remove('disabled');
+  for (const ch of 'help') { if (skip) break; mirror.textContent += ch; await wait(120); }
+  await wait(200);
+  mirror.textContent = ''; busy = false; run('help');
+  removeEventListener('keydown', onSkip); removeEventListener('pointerdown', onSkip);
+  input.focus();
+}
+intro();
+</script>
+</body>
+</html>
