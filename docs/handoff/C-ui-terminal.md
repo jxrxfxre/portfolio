@@ -13,5 +13,8 @@
 - 해시 갱신은 `history.replaceState` 로 한다 (뒤로 가기 기록을 쌓지 않음; main.ts 에 hashchange 리스너가 없으므로).
 - doc 렌더러가 예외를 던지면 `.blk-doc > article.doc.doc--<type> > .doc-body > pre` 원문으로 대체하고 console.warn.
 - `.term-window { position: relative }` 를 terminal.css 에 둠 (토스트 기준점). D 의 프레임 스타일과 충돌하지 않음.
-- Tab 자동완성은 `shell.complete(입력 줄 전체)` 를 호출한다. 후보가 마지막 토큰(`projects/`)이든 줄 전체(`cd projects/`)든 처리한다.
+- Tab 자동완성은 `shell.complete(입력 줄 전체)` 를 호출한다. B 확인 결과 반환값은 **마지막 단어의 후보** (`cd proj` → `['projects/']`) 이며, UI(`applyCompletion`)가 마지막 단어를 후보로 바꿔 끼운다.
+  - 후보 1개: 바꿔 끼움. 명령 이름이면 뒤에 공백 추가 (`wh` → `whoami `). 마지막 단어에 경로 접두어가 있고 후보가 이름만이면 접두어를 살린다 (`cd ../be` + `beta/` → `cd ../beta/`, `ls ~/pro` + `projects/` → `ls ~/projects/`).
+  - 후보 여러 개: 입력은 그대로 두고 muted text 로 나열 (공통 접두어 자동 확장은 하지 않음).
+  - PLAN 에 명시되지 않은 계약이므로 S5 가 병합 후 실제 shell 로 `cd proj⇥`, `cd projects/a⇥`, `c⇥` 를 확인할 것.
 - 브라우저 수동 확인(클릭 탐색, 390px)은 이 세션에서 브라우저 연결이 안 돼 하지 못했다. 통합 점검 때 확인 필요.

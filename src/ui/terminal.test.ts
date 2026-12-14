@@ -163,6 +163,11 @@ describe('입력', () => {
     expect(applyCompletion('cd projects/al', 'projects/alpha/')).toBe('cd projects/alpha/');
     expect(applyCompletion('cd pro', 'cd projects/')).toBe('cd projects/');
     expect(applyCompletion('wh', 'whoami')).toBe('whoami ');
+    // B 의 complete 는 마지막 단어 후보만 돌려준다: 경로 접두어·빈 단어도 바꿔 끼운다
+    expect(applyCompletion('cd ', 'projects/')).toBe('cd projects/');
+    expect(applyCompletion('ls ~/pro', 'projects/')).toBe('ls ~/projects/');
+    expect(applyCompletion('cd ../be', 'beta/')).toBe('cd ../beta/');
+    expect(applyCompletion('cd  proj', 'projects/')).toBe('cd  projects/');
   });
 
   it('비활성 상태에서는 입력 줄을 숨기고 Enter 무시', () => {
